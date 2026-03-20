@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vectors in 3D Space — Class 11 Physics</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400&display=swap');
+
+  :root {
+    --bg: #050810;
+    --surface: #0a0f1e;
+    --card: #0d1428;
+    --border: rgba(100,180,255,0.12);
+    --x-color: #ff4d6d;
+    --y-color: #00ff9d;
+    --z-color: #4da6ff;
+    --vec-color: #ffe066;
+    --unit-color: #cc99ff;
+    --text: #e8f0ff;
+    --muted: #7a90b8;
+    --accent: #4da6ff;
+    --glow: rgba(77,166,255,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    padding: 56px 24px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(77,166,255,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    opacity: 0.8;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #ffffff 30%, #4da6ff 70%, #cc99ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  .hero p {
+    max-width: 560px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── LAYOUT ── */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  /* ── CANVAS CARD ── */
+  .canvas-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+  .canvas-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .canvas-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn:hover { background: rgba(77,166,255,0.15); border-color: var(--accent); }
+  .btn.active { background: rgba(77,166,255,0.25); border-color: var(--accent); color: var(--accent); }
+
+  canvas {
+    display: block;
+    width: 100%;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+
+  .canvas-hint {
+    padding: 10px 20px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .leg-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  /* ── STEP CARDS ── */
+  .steps-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .steps-sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+  .step-nav {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .step-btn {
+    padding: 8px 16px;
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .step-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(77,166,255,0.4);
+  }
+
+  .step-panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    animation: fadeUp 0.35s ease;
+  }
+  .step-panel.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(12px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .step-emoji { font-size: 36px; margin-bottom: 14px; }
+  .step-panel h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .step-panel p {
+    color: #b0c4e8;
+    font-size: 15px;
+    line-height: 1.85;
+    margin-bottom: 14px;
+  }
+  .step-panel p:last-child { margin-bottom: 0; }
+
+  .highlight-box {
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .hl-blue  { background: rgba(77,166,255,0.1);  border-left: 3px solid var(--z-color); color: #c0d8ff; }
+  .hl-yellow{ background: rgba(255,224,102,0.1); border-left: 3px solid var(--vec-color); color: #fff0b0; }
+  .hl-green { background: rgba(0,255,157,0.08);  border-left: 3px solid var(--y-color); color: #b0ffe0; }
+  .hl-red   { background: rgba(255,77,109,0.1);  border-left: 3px solid var(--x-color); color: #ffc0cc; }
+  .hl-purple{ background: rgba(204,153,255,0.1); border-left: 3px solid var(--unit-color); color: #e8d0ff; }
+
+  .tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .tag {
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    border: 1px solid;
+  }
+  .tag-x { border-color: var(--x-color); color: var(--x-color); background: rgba(255,77,109,0.08); }
+  .tag-y { border-color: var(--y-color); color: var(--y-color); background: rgba(0,255,157,0.08); }
+  .tag-z { border-color: var(--z-color); color: var(--z-color); background: rgba(77,166,255,0.08); }
+  .tag-v { border-color: var(--vec-color); color: var(--vec-color); background: rgba(255,224,102,0.08); }
+
+  /* ── FORMULA CARD ── */
+  .formula-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 32px;
+  }
+  .formula-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .formula-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .formula-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .formula-math {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 400;
+  }
+  .formula-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* ── QUIZ ── */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 32px;
+  }
+  .quiz-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .quiz-q {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .quiz-q p { font-size: 14px; color: var(--text); margin-bottom: 14px; font-weight: 500; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .quiz-opt:hover { border-color: var(--accent); color: var(--text); background: rgba(77,166,255,0.08); }
+  .quiz-opt.correct { border-color: var(--y-color); color: var(--y-color); background: rgba(0,255,157,0.08); }
+  .quiz-opt.wrong   { border-color: var(--x-color); color: var(--x-color); background: rgba(255,77,109,0.08); }
+  .quiz-feedback {
+    font-size: 12px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok   { background: rgba(0,255,157,0.08); color: #00ff9d; }
+  .quiz-feedback.bad  { background: rgba(255,77,109,0.08); color: #ff4d6d; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(77,166,255,0.3); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Class 11 Physics · Visual Learning</div>
+  <h1>Vectors in 3D Space</h1>
+  <p>A visual journey from zero to understanding — imagine every arrow, every axis, every component. No formulas first, just intuition.</p>
+</div>
+
+<div class="main">
+
+  <!-- ── INTERACTIVE 3D CANVAS ── -->
+  <div class="canvas-card">
+    <div class="canvas-header">
+      <div class="canvas-title">🎮 Interactive 3D Scene</div>
+      <div class="btn-row">
+        <button class="btn active" id="btnDrone" onclick="setScene('drone')">🚁 Drone</button>
+        <button class="btn" id="btnBall" onclick="setScene('ball')">⚽ Ball</button>
+        <button class="btn" id="btnComponents" onclick="setScene('components')">📐 Components</button>
+        <button class="btn" id="btnUnits" onclick="setScene('units')">🎯 Unit Vectors</button>
+        <button class="btn" id="btnAnimate" onclick="toggleAnim()">▶ Auto-Rotate</button>
+      </div>
+    </div>
+    <canvas id="c" height="480"></canvas>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--x-color)"></div> X-axis (Left–Right)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--y-color)"></div> Y-axis (Forward–Back)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--z-color)"></div> Z-axis (Up–Down)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--vec-color)"></div> Vector</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--unit-color)"></div> Unit Vectors î ĵ k̂</div>
+    </div>
+    <div class="canvas-hint">🖱 Drag to rotate · Use buttons to switch scenes</div>
+  </div>
+
+  <!-- ── STEP-BY-STEP LESSONS ── -->
+  <div>
+    <div class="steps-title">Step-by-Step Visual Guide</div>
+    <div class="steps-sub">Click each step to build your mental picture</div>
+    <div class="step-nav">
+      <button class="step-btn active" onclick="showStep(0)">1. What is a Vector?</button>
+      <button class="step-btn" onclick="showStep(1)">2. The 3D World Around You</button>
+      <button class="step-btn" onclick="showStep(2)">3. The Diagonal Arrow</button>
+      <button class="step-btn" onclick="showStep(3)">4. Breaking It Apart</button>
+      <button class="step-btn" onclick="showStep(4)">5. The Box in Space</button>
+      <button class="step-btn" onclick="showStep(5)">6. Unit Vectors î ĵ k̂</button>
+    </div>
+
+    <div class="step-panel active" id="step0">
+      <div class="step-emoji">🚁</div>
+      <h3>What is a Vector? — Start with a Drone</h3>
+      <p>Imagine you're watching a drone in the sky. Someone asks: <em>"Where did the drone go?"</em></p>
+      <p>If you say <strong>"It moved 50 metres"</strong> — that's incomplete! You also need to say <em>which direction</em>.</p>
+      <div class="highlight-box hl-yellow">
+        🎯 <strong>A vector is simply this: a quantity that has BOTH a size (magnitude) AND a direction.</strong><br><br>
+        Picture it as a glowing arrow. The <strong>length of the arrow</strong> tells you how much (50 m, 100 N, etc.), and the <strong>direction the arrow points</strong> tells you where.
+      </div>
+      <p>The drone didn't just move — it moved <strong>50 metres toward the north-east at 30° upward</strong>. That complete description — size + direction — is a vector.</p>
+      <p>Compare: Temperature is just "35°C" — no direction needed. That's a <em>scalar</em>. But velocity, force, displacement? They always need a direction — those are <em>vectors</em>.</p>
+      <div class="tag-row">
+        <span class="tag tag-v">VECTOR = Magnitude + Direction</span>
+        <span class="tag tag-v">Shown as an Arrow →</span>
+      </div>
+    </div>
+
+    <div class="step-panel" id="step1">
+      <div class="step-emoji">🌐</div>
+      <h3>The 3D World Around You — Your Personal Coordinate System</h3>
+      <p>Close your eyes for a second and imagine you're standing in the centre of a giant, invisible 3D grid — like being inside a video game world.</p>
+      <p>Now picture <strong>three axes</strong> shooting out from exactly where you stand:</p>
+      <div class="highlight-box hl-red">
+        <strong style="color:var(--x-color)">X-Axis (Red Arrow)</strong> — Points to your <strong>right</strong>. If it goes left, that's the negative X direction. Think: left–right.
+      </div>
+      <div class="highlight-box hl-green">
+        <strong style="color:var(--y-color)">Y-Axis (Green Arrow)</strong> — Points <strong>forward</strong> in front of you. Backward is negative Y. Think: forward–backward.
+      </div>
+      <div class="highlight-box hl-blue">
+        <strong style="color:var(--z-color)">Z-Axis (Blue Arrow)</strong> — Points straight <strong>up</strong> above your head. Down is negative Z. Think: up–down.
+      </div>
+      <p>These three arrows are perfectly perpendicular to each other — like the three edges of a room corner (floor + two walls meeting). <strong>Every single point in the entire universe</strong> can be described using just these three numbers: how far along X, how far along Y, how far along Z.</p>
+      <div class="tag-row">
+        <span class="tag tag-x">X → Left/Right</span>
+        <span class="tag tag-y">Y → Forward/Back</span>
+        <span class="tag tag-z">Z → Up/Down</span>
+      </div>
+    </div>
+
+    <div class="step-panel" id="step2">
+      <div class="step-emoji">⚡</div>
+      <h3>The Diagonal Arrow — A Vector Flying Through Space</h3>
+      <p>Now the drone takes off from where you're standing and flies to a point that is: <strong>3 metres to the right, 4 metres forward, and 2 metres up</strong> — all at the same time, in one smooth diagonal path.</p>
+      <p>The drone's displacement is a single yellow diagonal arrow cutting through 3D space — it doesn't travel along any wall or floor; it cuts through the air like a laser beam in a direction that is a mix of all three axes.</p>
+      <div class="highlight-box hl-yellow">
+        🚁 Visualise this: You're at the origin. The drone shoots diagonally through the air. That arrow from your feet to the drone's final position — <em>that is the vector.</em> It has a specific length (its magnitude) and a specific tilt direction in 3D space.
+      </div>
+      <p>The arrow tells a complete story: not just how far the drone went, but <em>exactly where in 3D space</em> it ended up. That's the power of a vector.</p>
+      <p>Look at the 3D canvas above (Drone scene) — you can see this exact yellow arrow piercing through space diagonally. Drag to rotate and appreciate how it cuts through all three dimensions at once.</p>
+    </div>
+
+    <div class="step-panel" id="step3">
+      <div class="step-emoji">✂️</div>
+      <h3>Breaking the Arrow Apart — Projection onto Each Axis</h3>
+      <p>Here's the magical idea: <strong>that one diagonal arrow can be split into three simpler arrows</strong> — each running perfectly along one axis.</p>
+      <p>Think of it like a shadow. If you shine a light from above onto the diagonal arrow, its shadow on the floor is the <strong>X-Y projection</strong>. If you shine a light from the side, you get the <strong>Z projection</strong>. This is what "projecting onto an axis" means.</p>
+      <div class="highlight-box hl-red">
+        🔴 <strong>X-component</strong> — Drop the vector onto the X-axis. You get a red arrow pointing purely <em>right</em>. It captures only the leftward/rightward part of the motion.
+      </div>
+      <div class="highlight-box hl-green">
+        🟢 <strong>Y-component</strong> — Project onto Y-axis. A green arrow pointing purely <em>forward</em>. The forward/backward part only.
+      </div>
+      <div class="highlight-box hl-blue">
+        🔵 <strong>Z-component</strong> — Project onto Z-axis. A blue arrow pointing purely <em>up</em>. The vertical part only.
+      </div>
+      <p>Switch to <strong>"Components"</strong> view in the canvas above to see this live — the yellow vector splitting into three coloured component arrows.</p>
+      <div class="tag-row">
+        <span class="tag tag-v">1 Diagonal Vector</span>
+        <span class="tag tag-x">= Vx (along X)</span>
+        <span class="tag tag-y">+ Vy (along Y)</span>
+        <span class="tag tag-z">+ Vz (along Z)</span>
+      </div>
+    </div>
+
+    <div class="step-panel" id="step4">
+      <div class="step-emoji">📦</div>
+      <h3>The Box in Space — The Rectangular Parallelepiped</h3>
+      <p>Now here's a beautiful mental image that ties everything together. When you draw all three component arrows from the origin AND the diagonal vector, they form a <strong>perfect box (rectangular parallelepiped)</strong> in 3D space.</p>
+      <p>Imagine building a box with the three component arrows as three edges:</p>
+      <div class="highlight-box hl-yellow">
+        📦 <strong>Picture this step by step:</strong><br><br>
+        1. Draw the X-component arrow — a red stick going right along the floor.<br>
+        2. From the tip of that red stick, draw the Y-component — a green stick going forward.<br>
+        3. From that tip, draw the Z-component — a blue stick going straight up.<br>
+        4. Now draw the diagonal yellow arrow from your feet to the final point in the sky.<br><br>
+        <strong>You've just drawn the body diagonal of a box!</strong> The yellow vector is the space diagonal, and the three coloured arrows are three edges of that box.
+      </div>
+      <p>The drone's actual path (yellow arrow) goes from one corner of this box to the opposite corner — slicing through the inside of the box diagonally. The three walls of the box are built by the three components.</p>
+      <p>This box structure is one of the most important mental models in all of physics. Every time you see a 3D vector, imagine this box being built around it.</p>
+    </div>
+
+    <div class="step-panel" id="step5">
+      <div class="step-emoji">🎯</div>
+      <h3>Unit Vectors î, ĵ, k̂ — The Tiny Signpost Arrows</h3>
+      <p>Now we need a way to <em>indicate direction</em> without caring about magnitude. For this, physicists invented <strong>unit vectors</strong> — arrows that have <strong>exactly length 1</strong> and point along each axis.</p>
+      <div class="highlight-box hl-red">
+        <strong style="color:var(--x-color)">î (i-hat)</strong> — A tiny red arrow of length 1 pointing purely in the <strong>+X direction</strong> (to the right). It is the "signpost" for the X-axis.
+      </div>
+      <div class="highlight-box hl-green">
+        <strong style="color:var(--y-color)">ĵ (j-hat)</strong> — A tiny green arrow of length 1 pointing purely in the <strong>+Y direction</strong> (forward). Signpost for Y-axis.
+      </div>
+      <div class="highlight-box hl-blue">
+        <strong style="color:var(--z-color)">k̂ (k-hat)</strong> — A tiny blue arrow of length 1 pointing purely in the <strong>+Z direction</strong> (upward). Signpost for Z-axis.
+      </div>
+      <p>So when you write a vector like <strong>3î + 4ĵ + 2k̂</strong>, you're saying: "Start at origin. Go 3 units in the î direction, then 4 units in the ĵ direction, then 2 units in the k̂ direction." The unit vectors are just direction labels with a scale factor in front.</p>
+      <div class="highlight-box hl-purple">
+        🎯 <strong>Think of it this way:</strong> î, ĵ, k̂ are like the unit rulers for each axis — tiny 1-metre sticks pointing in each direction. If you stretch the î stick by 3, you get a 3-metre stick pointing right. That's your X-component!
+      </div>
+      <p>Switch to <strong>"Unit Vectors"</strong> in the canvas to see î, ĵ, k̂ displayed together with the full vector.</p>
+    </div>
+
+  </div>
+
+  <!-- ── FORMULA SUMMARY ── -->
+  <div class="formula-card">
+    <h3>📐 The Key Ideas at a Glance</h3>
+    <div class="formula-grid">
+      <div class="formula-item">
+        <div class="formula-label">Vector Notation</div>
+        <div class="formula-math" style="color:var(--vec-color)">A = Ax î + Ay ĵ + Az k̂</div>
+        <div class="formula-desc">One diagonal arrow = three component arrows added together</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-label">Magnitude (Length of Arrow)</div>
+        <div class="formula-math" style="color:var(--vec-color)">|A| = √(Ax² + Ay² + Az²)</div>
+        <div class="formula-desc">Pythagorean theorem in 3D — the "body diagonal" of the box</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-label">Unit Vector î</div>
+        <div class="formula-math" style="color:var(--x-color)">î = (1, 0, 0)</div>
+        <div class="formula-desc">Arrow of length 1, pointing along X-axis (right)</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-label">Unit Vector ĵ</div>
+        <div class="formula-math" style="color:var(--y-color)">ĵ = (0, 1, 0)</div>
+        <div class="formula-desc">Arrow of length 1, pointing along Y-axis (forward)</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-label">Unit Vector k̂</div>
+        <div class="formula-math" style="color:var(--z-color)">k̂ = (0, 0, 1)</div>
+        <div class="formula-desc">Arrow of length 1, pointing along Z-axis (up)</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-label">Resolution = Breaking Apart</div>
+        <div class="formula-math" style="color:var(--unit-color)">Project → Component</div>
+        <div class="formula-desc">Each component = how much the vector "leans" along that axis</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── QUICK QUIZ ── -->
+  <div class="quiz-card">
+    <h3>🧠 Quick Mind Check</h3>
+    <div class="quiz-q" id="q1">
+      <p>1. A drone moves 5m right, 0m forward, 0m up. Which unit vector direction is this?</p>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answer(this,'q1',false)">ĵ direction (Y-axis)</button>
+        <button class="quiz-opt" onclick="answer(this,'q1',true)">î direction (X-axis)</button>
+        <button class="quiz-opt" onclick="answer(this,'q1',false)">k̂ direction (Z-axis)</button>
+      </div>
+      <div class="quiz-feedback" id="q1-fb"></div>
+    </div>
+    <div class="quiz-q" id="q2">
+      <p>2. A vector has components (3, 4, 0). What shape do the component arrows and the vector form in 2D?</p>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answer(this,'q2',false)">A circle</button>
+        <button class="quiz-opt" onclick="answer(this,'q2',false)">A straight line</button>
+        <button class="quiz-opt" onclick="answer(this,'q2',true)">A right-angled triangle</button>
+      </div>
+      <div class="quiz-feedback" id="q2-fb"></div>
+    </div>
+    <div class="quiz-q" id="q3">
+      <p>3. What does the LENGTH of a vector arrow represent?</p>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answer(this,'q3',false)">The direction of the vector</button>
+        <button class="quiz-opt" onclick="answer(this,'q3',true)">The magnitude (size) of the quantity</button>
+        <button class="quiz-opt" onclick="answer(this,'q3',false)">The unit vector component</button>
+      </div>
+      <div class="quiz-feedback" id="q3-fb"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ───────────────────────────────────────────────
+// 3D CANVAS ENGINE
+// ───────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+let W, H;
+function resize() {
+  W = canvas.offsetWidth;
+  H = Math.min(480, W * 0.6);
+  canvas.width  = W * devicePixelRatio;
+  canvas.height = H * devicePixelRatio;
+  canvas.style.height = H + 'px';
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+}
+resize();
+window.addEventListener('resize', () => { resize(); draw(); });
+
+// Camera rotation
+let rotX = 0.42, rotY = 0.5;
+let dragging = false, lastMX, lastMY;
+let autoRotate = false;
+let scene = 'drone';
+let t = 0; // animation time
+
+canvas.addEventListener('mousedown', e => { dragging=true; lastMX=e.clientX; lastMY=e.clientY; });
+canvas.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  rotY += (e.clientX - lastMX) * 0.008;
+  rotX += (e.clientY - lastMY) * 0.006;
+  rotX = Math.max(-1.2, Math.min(1.2, rotX));
+  lastMX = e.clientX; lastMY = e.clientY;
+  draw();
+});
+canvas.addEventListener('mouseup', () => dragging=false);
+canvas.addEventListener('mouseleave', () => dragging=false);
+canvas.addEventListener('touchstart', e => {
+  dragging=true;
+  lastMX=e.touches[0].clientX; lastMY=e.touches[0].clientY; e.preventDefault();
+},{passive:false});
+canvas.addEventListener('touchmove', e => {
+  if(!dragging)return;
+  rotY+=(e.touches[0].clientX-lastMX)*0.008;
+  rotX+=(e.touches[0].clientY-lastMY)*0.006;
+  rotX=Math.max(-1.2,Math.min(1.2,rotX));
+  lastMX=e.touches[0].clientX; lastMY=e.touches[0].clientY;
+  draw(); e.preventDefault();
+},{passive:false});
+canvas.addEventListener('touchend',()=>dragging=false);
+
+// 3D → 2D projection
+function project(x, y, z) {
+  const cx = Math.cos(rotY), sx = Math.sin(rotY);
+  const cy = Math.cos(rotX), sy = Math.sin(rotX);
+  const rx = cx*x + sx*z;
+  const rz = -sx*x + cx*z;
+  const ry2 = cy*y - sy*rz;
+  const rz2 = sy*y + cy*rz;
+  const fov = 380;
+  const dist = fov / (fov + rz2 + 200);
+  const scale = Math.min(W, H) * 0.30;
+  return {
+    px: W/2 + rx * scale * dist,
+    py: H/2 - ry2 * scale * dist,
+    depth: rz2
+  };
+}
+
+function line3D(x1,y1,z1, x2,y2,z2, col, width=1.5, dash=[]) {
+  const a = project(x1,y1,z1), b = project(x2,y2,z2);
+  ctx.beginPath();
+  ctx.setLineDash(dash);
+  ctx.strokeStyle = col;
+  ctx.lineWidth = width;
+  ctx.moveTo(a.px, a.py);
+  ctx.lineTo(b.px, b.py);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function arrow3D(x1,y1,z1, x2,y2,z2, col, width=2.5) {
+  const a = project(x1,y1,z1), b = project(x2,y2,z2);
+  const dx = b.px-a.px, dy = b.py-a.py;
+  const len = Math.sqrt(dx*dx+dy*dy);
+  if(len < 2) return;
+  const ux=dx/len, uy=dy/len;
+  const hs = Math.min(14, len*0.3);
+
+  ctx.beginPath();
+  ctx.strokeStyle = col;
+  ctx.lineWidth = width;
+  ctx.moveTo(a.px,a.py);
+  ctx.lineTo(b.px,b.py);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.fillStyle = col;
+  ctx.moveTo(b.px, b.py);
+  ctx.lineTo(b.px - hs*ux + hs*0.4*(-uy), b.py - hs*uy + hs*0.4*ux);
+  ctx.lineTo(b.px - hs*ux - hs*0.4*(-uy), b.py - hs*uy - hs*0.4*ux);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function label3D(x,y,z, txt, col, size=13) {
+  const p = project(x,y,z);
+  ctx.fillStyle = col;
+  ctx.font = `${size}px "Space Grotesk", sans-serif`;
+  ctx.fillText(txt, p.px+4, p.py-4);
+}
+
+function dot3D(x,y,z, col, r=4) {
+  const p = project(x,y,z);
+  ctx.beginPath();
+  ctx.arc(p.px, p.py, r, 0, Math.PI*2);
+  ctx.fillStyle = col;
+  ctx.fill();
+}
+
+function drawAxes(len=1.4) {
+  // Grid
+  const g = 'rgba(100,130,200,0.08)';
+  for(let i=-1;i<=1;i+=0.5){
+    line3D(i,-1,0, i,1,0, g,0.6);
+    line3D(-1,i,0, 1,i,0, g,0.6);
+  }
+  // Axes
+  arrow3D(-len,0,0, len,0,0, '#ff4d6d', 2);
+  arrow3D(0,-len,0, 0,len,0, '#00ff9d', 2);
+  arrow3D(0,0,-len, 0,0,len, '#4da6ff', 2);
+  line3D(-len,0,0, 0,0,0, '#ff4d6d',1,[4,4]);
+  line3D(0,-len,0, 0,0,0, '#00ff9d',1,[4,4]);
+  line3D(0,0,-len, 0,0,0, '#4da6ff',1,[4,4]);
+  label3D(len+0.05,0,0, 'X (î)', '#ff4d6d');
+  label3D(0,len+0.05,0, 'Y (ĵ)', '#00ff9d');
+  label3D(0,0,len+0.05, 'Z (k̂)', '#4da6ff');
+  dot3D(0,0,0, 'rgba(255,255,255,0.7)', 4);
+}
+
+// vector endpoint
+const VX=0.9, VY=0.7, VZ=0.75;
+
+function drawDroneScene() {
+  drawAxes();
+  // Drone at VX,VY,VZ
+  const bop = Math.sin(t*2)*0.04;
+  const dx=VX, dy=VY, dz=VZ+bop;
+  arrow3D(0,0,0, dx,dy,dz, '#ffe066', 3);
+  label3D(dx+0.05, dy, dz+0.05, '🚁 Drone', '#ffe066', 12);
+  // magnitude label midpoint
+  label3D(dx/2-0.15, dy/2, dz/2+0.1, '|v|', '#ffe066aa', 11);
+  dot3D(0,0,0,'#ffe066',5);
+  // origin label
+  label3D(0.05,0,0.05,'Origin (You)', 'rgba(255,255,255,0.5)', 10);
+}
+
+function drawBallScene() {
+  drawAxes();
+  const trail = 8;
+  for(let i=0;i<trail;i++){
+    const ft = t - i*0.15;
+    const bx = Math.sin(ft)*0.8;
+    const by = ft * 0.3 % 1.4 - 0.2;
+    const bz = Math.max(0, 0.9 - ft*0.18 % 1.2);
+    const alpha = (1 - i/trail).toFixed(2);
+    dot3D(bx, by, bz, `rgba(255,224,102,${alpha})`, 4-i*0.4);
+  }
+  const bx=Math.sin(t)*0.8, by=t*0.3%1.4-0.2, bz=Math.max(0,0.9-t*0.18%1.2);
+  arrow3D(0,0,0, bx,by,bz, '#ffe066', 3);
+  dot3D(bx,by,bz,'#ffe066',7);
+  label3D(bx+0.05,by,bz+0.1,'⚽', '#fff', 14);
+}
+
+function drawComponentsScene() {
+  drawAxes();
+  const dx=VX, dy=VY, dz=VZ;
+  // Box ghost
+  const gb = 'rgba(255,224,102,0.06)';
+  // box edges
+  const pts = [
+    [0,0,0],[dx,0,0],[0,dy,0],[0,0,dz],
+    [dx,dy,0],[dx,0,dz],[0,dy,dz],[dx,dy,dz]
+  ];
+  // 12 edges
+  const edges=[[0,1],[0,2],[0,3],[1,4],[2,4],[1,5],[3,5],[2,6],[3,6],[4,7],[5,7],[6,7]];
+  edges.forEach(([a,b])=>{
+    const p=pts[a],q=pts[b];
+    line3D(p[0],p[1],p[2],q[0],q[1],q[2],'rgba(255,224,102,0.15)',1,[3,4]);
+  });
+  // Main diagonal vector
+  arrow3D(0,0,0, dx,dy,dz, '#ffe066', 3);
+  // Component arrows
+  arrow3D(0,0,0, dx,0,0, '#ff4d6d', 2.5);
+  arrow3D(0,0,0, 0,dy,0, '#00ff9d', 2.5);
+  arrow3D(0,0,0, 0,0,dz, '#4da6ff', 2.5);
+  // dashed guide lines on box face
+  line3D(dx,0,0, dx,dy,0,'rgba(255,77,109,0.4)',1,[3,3]);
+  line3D(0,dy,0, dx,dy,0,'rgba(0,255,157,0.4)',1,[3,3]);
+  line3D(dx,dy,0, dx,dy,dz,'rgba(77,166,255,0.4)',1,[3,3]);
+  // Labels
+  label3D(dx/2, -0.12, 0, 'Vx', '#ff4d6d', 12);
+  label3D(-0.18, dy/2, 0, 'Vy', '#00ff9d', 12);
+  label3D(-0.18, 0, dz/2, 'Vz', '#4da6ff', 12);
+  label3D(dx+0.05,dy,dz+0.05,'V', '#ffe066', 13);
+  dot3D(0,0,0,'#ffe066',5);
+  dot3D(dx,dy,dz,'#ffe066',5);
+}
+
+function drawUnitsScene() {
+  drawAxes();
+  // Unit vectors (length 1, but drawn at 0.6 for visual scale)
+  const us = 0.6;
+  arrow3D(0,0,0, us,0,0, '#ff4d6d', 3.5);
+  arrow3D(0,0,0, 0,us,0, '#00ff9d', 3.5);
+  arrow3D(0,0,0, 0,0,us, '#4da6ff', 3.5);
+  label3D(us+0.08,0,0.05,'î  (length = 1)','#ff4d6d',12);
+  label3D(-0.05,us+0.08,0.05,'ĵ  (length = 1)','#00ff9d',12);
+  label3D(-0.05,0,us+0.08,'k̂  (length = 1)','#4da6ff',12);
+  // The full vector as sum
+  arrow3D(0,0,0, VX,VY,VZ, '#ffe066', 2);
+  label3D(VX+0.05,VY,VZ+0.08, '3î + 4ĵ + 2k̂', '#ffe066', 11);
+  dot3D(0,0,0,'white',5);
+  // Show scaled unit vectors
+  const sc = 0.35;
+  label3D(VX*sc, -0.15, 0, '3×î', '#ff9999', 11);
+  label3D(-0.22, VY*sc, 0, '4×ĵ', '#99ffcc', 11);
+  label3D(-0.22, 0, VZ*sc, '2×k̂', '#99ccff', 11);
+}
+
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  // subtle bg
+  const grad = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*0.7);
+  grad.addColorStop(0,'rgba(15,25,60,0.8)');
+  grad.addColorStop(1,'rgba(5,8,16,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,W,H);
+
+  if(scene==='drone')      drawDroneScene();
+  else if(scene==='ball')  drawBallScene();
+  else if(scene==='components') drawComponentsScene();
+  else if(scene==='units') drawUnitsScene();
+}
+
+function setScene(s) {
+  scene = s;
+  ['drone','ball','components','units'].forEach(id=>{
+    document.getElementById('btn'+id.charAt(0).toUpperCase()+id.slice(1)).classList.toggle('active', id===s);
+  });
+  draw();
+}
+
+function toggleAnim() {
+  autoRotate = !autoRotate;
+  document.getElementById('btnAnimate').classList.toggle('active', autoRotate);
+  document.getElementById('btnAnimate').textContent = autoRotate ? '⏸ Pause' : '▶ Auto-Rotate';
+  if(autoRotate) loop();
+}
+
+function loop() {
+  if(!autoRotate) return;
+  t += 0.018;
+  rotY += 0.006;
+  draw();
+  requestAnimationFrame(loop);
+}
+
+draw();
+
+// ───────────────────────────────────────────────
+// STEP NAVIGATION
+// ───────────────────────────────────────────────
+function showStep(n) {
+  document.querySelectorAll('.step-panel').forEach((p,i)=>p.classList.toggle('active', i===n));
+  document.querySelectorAll('.step-btn').forEach((b,i)=>b.classList.toggle('active', i===n));
+  // switch canvas scene
+  const scenes = ['drone','drone','drone','components','components','units'];
+  setScene(scenes[n]);
+}
+
+// ───────────────────────────────────────────────
+// QUIZ
+// ───────────────────────────────────────────────
+const msgs = {
+  true:  ['✅ Correct! Great thinking!', '✅ Exactly right!', '✅ Spot on!'],
+  false: ['❌ Not quite. Think about which axis runs left–right.', '❌ Try again! Think about the shape formed by component arrows.', '❌ The length shows magnitude — how big the quantity is.']
+};
+let qCount = [0,0,0];
+
+function answer(btn, qid, correct) {
+  const q = document.getElementById(qid);
+  if(q.dataset.answered) return;
+  q.dataset.answered = '1';
+  const idx = ['q1','q2','q3'].indexOf(qid);
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  const fb = document.getElementById(qid+'-fb');
+  fb.textContent = correct ? msgs.true[idx] : msgs.false[idx];
+  fb.className = 'quiz-feedback show ' + (correct ? 'ok' : 'bad');
+  q.querySelectorAll('.quiz-opt').forEach(o=>o.disabled=true);
+}
+</script>
+</body>
+</html>
